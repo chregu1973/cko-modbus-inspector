@@ -33,6 +33,12 @@
     {img: '11-rtu', title: 'Zähler über RS485 (USB) prüfen', tab: 'connection', text: `
       <p>Modbus-RTU-Zähler lassen sich direkt mit einem <b>USB-RS485-Adapter</b> am Laptop prüfen – vor oder statt dem Gateway. In Schritt 03 die Übertragungsart <b>«Modbus RTU über USB»</b> wählen.</p>
       <p>Für Verdrahtung, automatische Suche und Fehlersuche gibt es eine eigene Anleitung: <button type="button" class="link-button" data-help-guide="rtu">RTU-Inbetriebnahme öffnen →</button></p>`},
+    {img: '15-traffic', title: 'Telegramme ansehen (neu)', tab: 'traffic', caption: 'Schritt 08 – jede Anfrage mit Antwort', text: `
+      <p>Im Reiter <b>Telegramme</b> steht jede Anfrage des Inspectors mit Antwort: Unit-ID, Funktion, Adresse, <b>Antwortzeit</b> und Klartext wie «Exception 2: Ungültige Registeradresse» oder «Keine Antwort». Ein Klick auf die Zeile zeigt die Rohbytes.</p>
+      <ul><li>Filter nach Unit-ID, Funktion, Quelle und <b>«Nur Probleme»</b>; ein roter Punkt in der Seitenleiste meldet Fehler.</li><li><b>«Für Wireshark (PCAPNG)»</b> öffnet den Mitschnitt direkt mit Modbus-Dekodierung, <b>CSV</b> für Excel.</li></ul>`},
+    {img: '16-sniffer', title: 'RS-485-Bus mithören (neu)', tab: 'traffic', caption: 'Passiv mithören – der Adapter sendet nie', text: `
+      <p>Mit dem USB-RS485-Adapter den Verkehr eines <b>anderen Masters</b> beobachten – KNX-Gateway, SPS, Wechselrichter oder Wallbox. Adapter parallel an A, B und GND, Baudrate und Format wählen, <b>«Mithören starten»</b>.</p>
+      <ul><li>Die Statistik zeigt pro Unit-ID die <b>Antwortquote</b>, dazu Exceptions, CRC-Fehler, Störbytes und Buslast.</li><li>Nur «Störung»? Baudrate oder Format passen nicht – oder A und B tauschen.</li></ul>`},
   ];
 
   // Eigene Anleitung für die Inbetriebnahme von RS485-Zählern über USB

@@ -37,14 +37,18 @@ from modbus_core import (
     scan_registers,
     scan_unit_ids,
     set_write_mode,
+    sniffer_start,
+    sniffer_status,
+    sniffer_stop,
     sunspec_scan,
     write_mode_status,
     write_value,
 )
 from profile_store import ProfileStore
+from traffic import TRAFFIC, export_csv, export_pcapng, filter_records
 
 
-APP_VERSION = "0.6.0"
+APP_VERSION = "0.7.0"
 DEFAULT_PORT = 48722
 # Mitgelieferte Geräteeinträge; im Windows-Setup liegen sie neben dem Programmcode
 BUNDLED_CATALOG_DIR = Path(__file__).resolve().parent / "device-catalog-entries"
@@ -211,6 +215,72 @@ def match_values():
 def poll():
     payload = request.get_json(force=True, silent=False) or {}
     return jsonify(poll_points(payload))
+
+
+TRAFFIC_FILTER_KEYS = ("unit", "fc", "status", "source", "text")
+
+
+def _traffic_filters() -> dict[str, str]:
+    return {key: request.args.get(key, "") for key in TRAFFIC_FILTER_KEYS}
+
+
+@app.get("/api/traffic")
+def traffic_list():
+    try:
+        after = max(0, int(request.args.get("after", 0)))
+        limit = min(2000, max(1, int(request.args.get("limit", 500))))
+    except ValueError:
+        raise InspectorError("Ungültige Parameter für den Telegramm-Trace.")
+    rows = filter_records(TRAFFIC.records(after=after, limit=0), _traffic_filters())
+    return jsonify({"ok": True, "records": rows[-limit:], "summary": TRAFFIC.summary(),
+                    "sources": sorted({row.get("source", "") for row in TRAFFIC.records(limit=0)})})
+
+
+@app.post("/api/traffic/clear")
+def traffic_clear():
+    TRAFFIC.clear()
+    return jsonify({"ok": True, "summary": TRAFFIC.summary()})
+
+
+@app.post("/api/traffic/recording")
+def traffic_recording():
+    payload = request.get_json(force=True, silent=True) or {}
+    TRAFFIC.set_enabled(bool(payload.get("enabled", True)))
+    return jsonify({"ok": True, "summary": TRAFFIC.summary()})
+
+
+def _export_name(extension: str) -> str:
+    return f"modbus-telegramme-{time.strftime('%Y%m%d-%H%M%S')}.{extension}"
+
+
+@app.get("/api/traffic/export.csv")
+def traffic_export_csv():
+    rows = filter_records(TRAFFIC.records(limit=0), _traffic_filters())
+    return app.response_class(export_csv(rows).encode("utf-8"), mimetype="text/csv; charset=utf-8",
+                              headers={"Content-Disposition": f'attachment; filename="{_export_name("csv")}"'})
+
+
+@app.get("/api/traffic/export.pcapng")
+def traffic_export_pcapng():
+    rows = filter_records(TRAFFIC.records(limit=0), _traffic_filters())
+    return app.response_class(export_pcapng(rows, APP_VERSION), mimetype="application/octet-stream",
+                              headers={"Content-Disposition": f'attachment; filename="{_export_name("pcapng")}"'})
+
+
+@app.get("/api/sniffer")
+def sniffer_status_route():
+    return jsonify(sniffer_status())
+
+
+@app.post("/api/sniffer/start")
+def sniffer_start_route():
+    payload = request.get_json(force=True, silent=False) or {}
+    return jsonify(sniffer_start(payload))
+
+
+@app.post("/api/sniffer/stop")
+def sniffer_stop_route():
+    return jsonify(sniffer_stop())
 
 
 @app.get("/api/connections")

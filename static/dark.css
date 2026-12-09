@@ -141,6 +141,36 @@
 :root[data-theme="dark"] .finder-filter-hint{color:#909bad}
 :root[data-theme="dark"] .meter-list-dialog{background:transparent}
 :root[data-theme="dark"] .meter-list-dialog::backdrop{background:rgba(184, 200, 224, 0.495)}
+:root[data-theme="dark"] .nav-alert{background:#dc3247;box-shadow:0 0 0 2px rgba(0, 0, 0, 0.6)}
+:root[data-theme="dark"] .new-badge{background:#0c212f;color:#49b5f3;border:1px solid #163f58}
+:root[data-theme="dark"] #trafficState.paused{color:#ffbc3d}
+:root[data-theme="dark"] .traffic-stat{border:1px solid #1b2634;background:#0b141b;color:#d2dbe9}
+:root[data-theme="dark"] .traffic-stat:hover{border-color:#244054}
+:root[data-theme="dark"] .traffic-stat small{color:#909bac}
+:root[data-theme="dark"] .traffic-stat.ok strong{color:#55e79e}
+:root[data-theme="dark"] .traffic-stat.warn strong, :root[data-theme="dark"] .sniffer-stats .warn strong{color:#ffbc3d}
+:root[data-theme="dark"] .traffic-stat.bad strong, :root[data-theme="dark"] .sniffer-stats .bad strong{color:#e6707f}
+:root[data-theme="dark"] .traffic-filters label{color:#909bac}
+:root[data-theme="dark"] .traffic-table{border:1px solid #192431}
+:root[data-theme="dark"] .traffic-table thead th{background:#0f1922}
+:root[data-theme="dark"] .traffic-row:hover td{background:#0a1727}
+:root[data-theme="dark"] .traffic-row.open td{background:#0b1a2b}
+:root[data-theme="dark"] .traffic-row.status-bad td:first-child{box-shadow:inset 3px 0 rgba(0, 0, 0, 0.6)}
+:root[data-theme="dark"] .traffic-row.status-warn td:first-child{box-shadow:inset 3px 0 rgba(0, 0, 0, 0.6)}
+:root[data-theme="dark"] .traffic-row.status-info td{color:#909bad}
+:root[data-theme="dark"] .traffic-status.ok{color:#d2e9dd;background:#122a1c;border-color:#1c422a}
+:root[data-theme="dark"] .traffic-status.warn{color:#e8e0d0;background:#2e230c;border-color:#44381d}
+:root[data-theme="dark"] .traffic-status.bad{color:#d76776;background:#290a0f;border-color:#4e1921}
+:root[data-theme="dark"] .traffic-status.info{color:#90a0bb;background:#141b24;border-color:#1b2634}
+:root[data-theme="dark"] .traffic-detail td{background:#091724}
+:root[data-theme="dark"] .traffic-hex small{color:#909bac}
+:root[data-theme="dark"] .traffic-hex .hex{background:#0b141b;border:1px solid #1b2634;color:#d2dbe9}
+:root[data-theme="dark"] .traffic-hex span{color:#90a0bb}
+:root[data-theme="dark"] #snifferChip.live{color:#d2e9dd;background:#122a1c;border-color:#1c422a}
+:root[data-theme="dark"] button.primary.danger{background:#dc3247;border-color:#b91e32;color:#ffffff}
+:root[data-theme="dark"] .warn-text{color:#ffbc3d}
+:root[data-theme="dark"] .bad-text{color:#e6707f}
+:root[data-theme="dark"] .nav-item.is-new{box-shadow:inset 0 0 0 1px rgba(0, 0, 0, 0.6)}
 /* dark-overrides.css */
 /* Handkorrekturen für das dunkle Design (werden an dark.css angehängt) – Farben wie im CKO-Dunkeldesign */
 :root[data-theme="dark"]{color-scheme:dark;--bg:#07111b;--panel:#0c1824;--panel-strong:#0e1d2b;--line:#1d3346;--line-strong:#2c5a78;--text:#ecf8ff;--muted:#8da5b4;--cyan:#51dbff;--cyan-soft:rgba(81,219,255,.12);--blue:#5b9bff;--green:#50e3ad;--amber:#ffca6b;--red:#ff6f7e}
@@ -149,3 +179,7 @@
 :root[data-theme="dark"] dialog::backdrop{background:rgba(2,8,14,.72)}
 /* «optional» deutlich rot, auch auf dunklem Grund */
 :root[data-theme="dark"] .step-optional,:root[data-theme="dark"] .workflow-overview button em{color:#ff5a6e}
+/* Telegramme: Randmarkierung und Hinweispunkt im dunklen Design */
+:root[data-theme="dark"] .traffic-row.status-bad td:first-child{box-shadow:inset 3px 0 #ff6f7e}
+:root[data-theme="dark"] .traffic-row.status-warn td:first-child{box-shadow:inset 3px 0 #ffca6b}
+:root[data-theme="dark"] .nav-alert{background:#ff6f7e;box-shadow:0 0 0 2px #0c1824}

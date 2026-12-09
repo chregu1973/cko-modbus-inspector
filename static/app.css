@@ -849,3 +849,50 @@ body.serial-mode .tcp-only { display: none !important; }
 @media (max-width: 700px) { .rtu-search-grid { grid-template-columns: 1fr; } }
 .catalog-actions { align-items: end; flex-wrap: wrap; }
 .catalog-actions .inline-label input { width: 80px; }
+/* Telegramme und Bus-Mithören (0.7.0) */
+.nav-item { position: relative; }
+.nav-alert { position: absolute; left: 30px; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: #d6243a; box-shadow: 0 0 0 2px #fff; }
+.new-badge { font-style: normal; margin-left: 6px; padding: 2px 6px; border-radius: 999px; background: #e8f6ff; color: #0b6fa8; border: 1px solid #b9def5; font-size: 9px; letter-spacing: .06em; }
+#trafficState.paused { color: #9a6500; }
+.traffic-stats { display: grid; grid-template-columns: repeat(6, minmax(110px, 1fr)); gap: 9px; margin-top: 15px; }
+.traffic-stat { appearance: none; text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 10px 11px; border-radius: 9px; border: 1px solid #dfe7f1; background: #fff; color: #263754; cursor: pointer; }
+.traffic-stat:hover { border-color: #9cc9ea; }
+.traffic-stat small { color: #6f7d94; font-size: 9px; text-transform: uppercase; letter-spacing: .06em; }
+.traffic-stat strong { font-size: 15px; }
+.traffic-stat.ok strong { color: #159454; }
+.traffic-stat.warn strong, .sniffer-stats .warn strong { color: #9a6500; }
+.traffic-stat.bad strong, .sniffer-stats .bad strong { color: #c42236; }
+.traffic-filters { display: grid; grid-template-columns: .7fr 1.2fr 1fr 1fr 2fr; gap: 10px; margin-top: 15px; align-items: end; }
+.traffic-filters label { display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: #6f7d94; font-weight: 650; }
+.traffic-table { max-height: 62vh; overflow: auto; border: 1px solid #e3eaf3; border-radius: 10px; }
+.traffic-table table { font-size: 12px; }
+.traffic-table thead th { position: sticky; top: 0; background: #f6f9fc; z-index: 1; }
+.traffic-row { cursor: pointer; }
+.traffic-row:hover td { background: #f4f9ff; }
+.traffic-row.open td { background: #eef6ff; }
+.traffic-row.status-bad td:first-child { box-shadow: inset 3px 0 #d6243a; }
+.traffic-row.status-warn td:first-child { box-shadow: inset 3px 0 #e0a100; }
+.traffic-row.status-info td { color: #69778e; font-style: italic; }
+.traffic-row .mono, .hex { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.traffic-text { max-width: 420px; white-space: normal; line-height: 1.35; }
+.traffic-status { display: inline-block; white-space: nowrap; padding: 3px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: .03em; border: 1px solid; }
+.traffic-status.ok { color: #16683e; background: #edf9f2; border-color: #bce4cb; }
+.traffic-status.warn { color: #8a5a00; background: #fff8e9; border-color: #f1dbac; }
+.traffic-status.bad { color: #a32b3b; background: #fff1f3; border-color: #f2c4cb; }
+.traffic-status.info { color: #44546f; background: #f2f5f9; border-color: #dfe7f1; }
+.traffic-detail td { background: #f8fbfe; }
+.traffic-hex { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; padding: 4px 2px; }
+.traffic-hex small { display: block; color: #6f7d94; font-size: 10px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .05em; }
+.traffic-hex .hex { display: block; padding: 7px 9px; border-radius: 7px; background: #fff; border: 1px solid #dfe7f1; color: #263754; overflow-wrap: anywhere; font-size: 11px; }
+.traffic-hex span { font-size: 12px; color: #44546f; }
+.sniffer-grid { grid-template-columns: 1.6fr 1fr 1fr 1fr auto; align-items: end; }
+.sniffer-card .alert { margin-top: 14px; }
+.sniffer-stats { grid-template-columns: repeat(9, minmax(90px, 1fr)); }
+#snifferChip.live { color: #16683e; background: #edf9f2; border-color: #bce4cb; }
+button.primary.danger { background: #d6243a; border-color: #b51d31; color: #fff; }
+.warn-text { color: #9a6500; font-weight: 700; }
+.bad-text { color: #c42236; font-weight: 700; }
+@media (max-width: 1200px) { .traffic-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .traffic-filters, .sniffer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sniffer-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .traffic-hex { grid-template-columns: 1fr; } }
+.sniffer-grid .inline-field select { font-size: 12px; font-weight: 700; }
+.nav-item .nav-new { position: absolute; right: 8px; top: -4px; margin: 0; }
+.nav-item.is-new { box-shadow: inset 0 0 0 1px #b9def5; }

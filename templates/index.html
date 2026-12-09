@@ -51,6 +51,7 @@
           <button class="nav-item" data-tab="finder"><span>05</span>Register-Finder</button>
           <button class="nav-item" data-tab="decoder"><span>06</span>Decoder</button>
           <button class="nav-item" data-tab="monitor"><span>07</span>Live-Monitor <b id="pointCount">0</b></button>
+          <button class="nav-item" data-tab="traffic"><span>08</span>Telegramme <b id="trafficCount" title="Aufgezeichnete Telegramme">0</b><i id="trafficProblemDot" class="nav-alert hidden" title="Es gibt Fehler, Exceptions oder Timeouts"></i></button>
         </nav>
       </div>
       <div class="sidebar-bottom">
@@ -397,6 +398,44 @@
           <div class="table-wrap monitor-table"><table><thead><tr><th>Datenpunkt</th><th>Adresse</th><th>Interpretation</th><th>Live-Wert</th><th>Verlauf</th><th></th></tr></thead><tbody id="monitorResults"><tr class="empty"><td colspan="6">Noch keine Datenpunkte. Im Decoder eine Interpretation mit „+ Monitor“ übernehmen.</td></tr></tbody></table></div>
         </article>
       </section>
+
+      <section class="tab-page" id="tab-traffic">
+        <div class="page-heading">
+          <div><span class="eyebrow">DIAGNOSE <em class="new-badge">NEU</em></span><h2>Telegramme &amp; Bus-Mithören</h2><p>Jede Anfrage und Antwort mit Rohbytes, Antwortzeit und Klartext – vom Inspector selbst oder passiv am RS-485-Bus mitgehört.</p></div>
+          <div class="button-row"><button id="trafficCsvBtn" class="secondary" type="button" title="Gefilterte Telegramme als CSV für Excel">CSV exportieren</button><button id="trafficPcapBtn" class="secondary" type="button" title="Gefilterte Telegramme als PCAPNG – öffnet direkt in Wireshark mit Modbus-Dekodierung">Für Wireshark (PCAPNG)</button></div>
+        </div>
+        <article class="card glass">
+          <div class="monitor-toolbar">
+            <div><strong id="trafficState">Aufzeichnung läuft</strong><span id="trafficInfo">Noch keine Telegramme. Eine Abfrage im Decoder, Live-Monitor oder Register-Finder starten – oder unten mithören.</span></div>
+            <div class="button-row"><label class="check-label" title="Neue Telegramme oben einblenden und mitlaufen"><input id="trafficFollow" type="checkbox" checked> Mitlaufen</label><button id="trafficPauseBtn" class="secondary" type="button">Pausieren</button><button id="trafficClearBtn" class="secondary" type="button">Leeren</button></div>
+          </div>
+          <div id="trafficStats" class="traffic-stats"></div>
+          <div class="traffic-filters">
+            <label>Unit-ID<input id="trafficUnit" type="number" min="0" max="255" placeholder="alle"></label>
+            <label>Funktion<select id="trafficFc"><option value="">Alle</option><option value="1">FC01 Coils</option><option value="2">FC02 Discrete Inputs</option><option value="3">FC03 Holding</option><option value="4">FC04 Input</option><option value="5">FC05 Coil schreiben</option><option value="6">FC06 Register schreiben</option><option value="15">FC15 Coils schreiben</option><option value="16">FC16 Register schreiben</option><option value="43">FC43 Geräte-ID</option></select></label>
+            <label>Status<select id="trafficStatus"><option value="">Alle</option><option value="problems">Nur Probleme</option><option value="ok">OK</option><option value="exception">Exception</option><option value="timeout">Keine Antwort</option><option value="crc">CRC-Fehler</option><option value="noise">Störung</option><option value="error">Fehler</option></select></label>
+            <label>Quelle<select id="trafficSource"><option value="">Alle</option></select></label>
+            <label class="traffic-search">Suche<input id="trafficText" type="search" placeholder="Adresse, Hex-Bytes, Text …" spellcheck="false"></label>
+          </div>
+          <div class="table-wrap traffic-table"><table><thead><tr><th>Nr</th><th>Zeit</th><th>Quelle</th><th>Unit</th><th>Funktion</th><th>Adresse</th><th>Antwort</th><th>Status</th><th>Detail</th></tr></thead><tbody id="trafficRows"><tr class="empty"><td colspan="9">Noch keine Telegramme aufgezeichnet.</td></tr></tbody></table></div>
+          <p class="field-note">Zeile anklicken für Rohbytes und Verbindung. Der Speicher hält die letzten 5000 Telegramme, nichts wird auf die Festplatte geschrieben. Der Export nimmt die aktuell gefilterten Zeilen.</p>
+        </article>
+        <article class="card glass sniffer-card">
+          <div class="card-head"><div><span class="icon">⌁</span><h3>RS-485 passiv mithören</h3></div><span id="snifferChip" class="chip">Gestoppt</span></div>
+          <p class="field-note">Der USB-RS485-Adapter hört nur zu und sendet nie. So siehst du, was ein anderer Master – Visu, KNX-Gateway, Wechselrichter, Wallbox – mit den Zählern am Bus spricht: falsche Adressen, Exceptions, ausbleibende Antworten, CRC-Fehler oder zwei Master gleichzeitig.</p>
+          <div class="form-grid sniffer-grid">
+            <div class="field-block"><span class="field-label">Schnittstelle</span><div class="inline-field"><select id="snifferPort" aria-label="Schnittstelle zum Mithören"></select><button id="snifferRefreshBtn" class="secondary small" type="button" title="Liste neu laden">↻</button></div></div>
+            <label>Baudrate<select id="snifferBaud"><option>1200</option><option>2400</option><option>4800</option><option selected>9600</option><option>14400</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></label>
+            <label>Datenformat<select id="snifferFormat"><option value="8N1">8N1</option><option value="8E1">8E1</option><option value="8O1">8O1</option><option value="8N2">8N2</option></select></label>
+            <label>Antwort erwartet nach<select id="snifferTimeout"><option value="300">300 ms</option><option value="1000" selected>1 s</option><option value="2000">2 s</option><option value="5000">5 s</option></select></label>
+            <button id="snifferBtn" class="primary align-end" type="button"><span>Mithören starten</span><i>⌁</i></button>
+          </div>
+          <div class="alert info">Adapter parallel an A, B und GND des bestehenden Busses klemmen. <b>Abschlusswiderstand am Adapter aus</b>, wenn der Bus schon an beiden Enden terminiert ist. Sieht der Mitschnitt nur «Störung», passen Baudrate oder Format nicht – oder A und B sind vertauscht.</div>
+          <div id="snifferError" class="alert error hidden"></div>
+          <div id="snifferStats" class="recommendation-grid sniffer-stats hidden"></div>
+          <div id="snifferUnitsWrap" class="table-wrap hidden"><table><thead><tr><th>Unit-ID</th><th>Anfragen</th><th>Antworten</th><th>Exceptions</th><th>Ohne Antwort</th><th>Antwortquote</th></tr></thead><tbody id="snifferUnits"></tbody></table></div>
+        </article>
+      </section>
     </main>
 
     <footer class="activity glass">
@@ -503,5 +542,6 @@
   <script src="{{ url_for('static', filename='sunspec.js') }}?v={{ app_version }}"></script>
   <script src="{{ url_for('static', filename='help.js') }}?v={{ app_version }}"></script>
   <script src="{{ url_for('static', filename='rtu.js') }}?v={{ app_version }}"></script>
+  <script src="{{ url_for('static', filename='traffic.js') }}?v={{ app_version }}"></script>
 </body>
 </html>

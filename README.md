@@ -102,11 +102,20 @@ Danach im Inspector `127.0.0.1`, Port `15020`, Unit-ID `1`, FC03 und Startadress
 
 Für RTU über TCP stattdessen `python demo_server.py --rtu-tcp` starten und im Inspector Port `15021` sowie **Modbus RTU über TCP** auswählen.
 
+## Telegramme und RS-485-Mithören (neu in 0.7.0)
+
+Der Reiter **Telegramme** (Schritt 08) zeigt jede Modbus-Anfrage des Inspectors mit Antwort: Zeit, Quelle (Decoder, Live-Monitor, Register-Finder, Unit-Scan, Schreiben …), Unit-ID, Funktionscode, Adresse und Anzahl, Antwortzeit, Status und Klartext – etwa «Exception 2: Ungültige Registeradresse», «Keine Antwort» oder «CRC-Fehler». Ein Klick auf eine Zeile zeigt die Rohbytes von Anfrage und Antwort.
+
+- Filter nach Unit-ID, Funktion, Status («Nur Probleme»), Quelle und Freitext (auch Hex-Bytes); Kacheln mit OK, Exceptions, Timeouts, CRC-Fehlern und mittlerer/maximaler Antwortzeit
+- Aufzeichnung pausieren und leeren; Ringpuffer der letzten 5000 Telegramme nur im Arbeitsspeicher, nichts wird auf die Festplatte geschrieben
+- Export der gefilterten Zeilen als **CSV** (Excel) und als **PCAPNG für Wireshark**: Modbus/TCP wird sofort dekodiert; RTU-Frames sind als Modbus/TCP eingebettet, Original-Bytes und CRC-Ergebnis stehen im Paketkommentar. Die Adresse des eigenen PCs ist durch eine Dokumentationsadresse ersetzt.
+
+**RS-485 passiv mithören:** Mit einem USB-RS485-Adapter, der parallel an A, B und GND eines bestehenden Busses hängt, zeichnet der Inspector den Verkehr eines anderen Masters auf (KNX-Gateway, SPS, Wechselrichter, Wallbox). Der Adapter wird nur gelesen und sendet nie; RTS/DTR werden nicht geschaltet. Frames werden über Funktionscode und CRC getrennt, weil USB-Adapter die 3,5-Zeichen-Pause verwischen. Anfragen und Antworten werden einander zugeordnet; fehlende Antworten, Exceptions, Frames mit falscher CRC und Störbytes werden markiert. Die Statistik zeigt pro Unit-ID die Antwortquote sowie die Buslast. Während des Mithörens sind eigene Abfragen auf diesem COM-Port gesperrt.
+
 ## Geplante nächste Ausbaustufen
 
 - Modbus RTU/ASCII über USB/RS-485
 - Veränderungssuche „vorher/nachher“ für unbekannte Register
-- Telegramm-Trace und Exception-Auswertung
 - sicher freizugebende Schreibfunktionen
 - gemeinsame CKO-Gerätebibliothek (die KI-Online-Suche liefert dafür künftig möglicherweise verwertbare Ausgangsdaten)
 - Node-RED- und KNX-Projektplaner-Export
@@ -327,3 +336,11 @@ Für RTU über TCP stattdessen `python demo_server.py --rtu-tcp` starten und im 
 Dieses Projekt steht unter GPL-3.0 (siehe `LICENSE`). Es nutzt unter anderem
 [Flask](https://github.com/pallets/flask), [pymodbus](https://github.com/pymodbus-dev/pymodbus),
 [pyserial](https://github.com/pyserial/pyserial) und [psutil](https://github.com/giampaolo/psutil).
+
+## Änderungen in 0.7.0
+
+- neuer Reiter **Telegramme**: jede Anfrage und Antwort mit Rohbytes, Antwortzeit, Quelle und Klartext; Filter, Pause, Leeren
+- Export als CSV und als PCAPNG für Wireshark (Modbus/TCP direkt dekodierbar, RTU eingebettet mit CRC-Hinweis)
+- **RS-485 passiv mithören** über einen USB-RS485-Adapter: Frame-Erkennung über Funktionscode und CRC, Zuordnung von Anfrage und Antwort, Statistik pro Unit-ID mit Antwortquote, Buslast, CRC-Fehler und Störbytes
+- fehlgeschlagene und neu aufgebaute Verbindungen erscheinen im Telegramm-Trace
+- Kurzanleitung um zwei bebilderte Schritte ergänzt; «NEU»-Hinweis in Seitenleiste und Startübersicht

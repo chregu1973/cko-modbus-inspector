@@ -50,8 +50,10 @@ def _label(target: Any) -> str:
 
 
 class ConnectionPool:
-    def __init__(self, factory: Callable[[Any], Any], clock: Callable[[], float] = time.monotonic):
+    def __init__(self, factory: Callable[[Any], Any], clock: Callable[[], float] = time.monotonic,
+                 on_connect: Callable[[Any, str], None] | None = None):
         self._factory = factory
+        self._on_connect = on_connect
         self._clock = clock
         self._entries: dict[tuple, _Entry] = {}
         self._guard = threading.Lock()
@@ -141,11 +143,25 @@ class ConnectionPool:
                 entry.client, entry.connected_since = client, now
                 entry.connects += 1
                 entry.failed_connects, entry.next_attempt = 0, 0.0
+                if self._on_connect is not None:
+                    try:
+                        self._on_connect(target, user)
+                    except Exception:  # noqa: BLE001 – Protokollierung darf nie stören
+                        pass
             handle = _Handle(self, entry, wait_ms)
             try:
                 yield handle
             finally:
                 entry.last_used = self._clock()
+
+    def close_target(self, host: str, transport: str) -> None:
+        """Verbindung zu einem Ziel schliessen (z. B. COM-Port fürs Mithören freigeben)."""
+        with self._guard:
+            entries = [entry for key, entry in self._entries.items()
+                       if str(key[0]).upper() == str(host).upper() and key[2] == transport]
+        for entry in entries:
+            with entry.lock:
+                self._close(entry)
 
     def reset(self) -> None:
         """Alle Verbindungen schliessen und vergessen (Tests, Programmende)."""
