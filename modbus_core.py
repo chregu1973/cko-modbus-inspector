@@ -18,6 +18,7 @@ from typing import Any
 
 from connection_pool import ConnectionPool, ConnectionUnavailable
 from meter_list import plausibility
+from traffic import TRAFFIC
 
 try:
     import psutil
@@ -304,7 +305,18 @@ def _serial_client(target: Target):
         options["framer"] = FramerType.RTU
     if "retries" in parameters:
         options["retries"] = 0
+    _add_tracer(options, parameters, target)
     return ModbusSerialClient(**options)
+
+
+def _add_tracer(options: dict[str, Any], parameters, target: Target) -> None:
+    """Telegramm-Trace anhängen, sofern die pymodbus-Version es kann (ab 3.7: trace_packet)."""
+    if "trace_packet" not in parameters:
+        return
+    on_packet, on_connect = TRAFFIC.tracer(target.label, target.transport, target.host, target.port)
+    options["trace_packet"] = on_packet
+    if "trace_connect" in parameters:
+        options["trace_connect"] = on_connect
 
 
 def _client(target: Target):
@@ -315,11 +327,12 @@ def _client(target: Target):
     if target.transport == "rtu_tcp":
         options["framer"] = FramerType.RTU
     try:
-        signature = inspect.signature(ModbusTcpClient)
-        if "retries" in signature.parameters:
-            options["retries"] = 0
+        parameters = inspect.signature(ModbusTcpClient).parameters
     except (TypeError, ValueError):
-        pass
+        parameters = {}
+    if "retries" in parameters:
+        options["retries"] = 0
+    _add_tracer(options, parameters, target)
     return ModbusTcpClient(target.host, **options)
 
 
@@ -357,21 +370,61 @@ class _SharedClient:
 
         @functools.wraps(real)  # Signatur bleibt erhalten (device_id/slave/unit-Erkennung)
         def call(*args, **kwargs):
-            return self._handle.call(lambda client: getattr(client, name)(*args, **kwargs))
+            with TRAFFIC.request():
+                return self._handle.call(lambda client: getattr(client, name)(*args, **kwargs))
 
         return call
 
 
-POOL = ConnectionPool(lambda target: _client(target))
+def _log_connect(target: Target, user: str) -> None:
+    TRAFFIC.add({"source": user, "connection": target.label, "transport": target.transport, "status": "info",
+                 "detail": "Verbindung aufgebaut", "host": target.host, "port": target.port})
+
+
+POOL = ConnectionPool(lambda target: _client(target), on_connect=_log_connect)
 
 
 @contextmanager
 def _shared(target: Target, user: str, fresh: bool = False):
+    if target.serial:
+        from sniffer import SNIFFER  # spät importiert: sniffer braucht modbus_core nicht
+        if SNIFFER.uses_port(target.host):
+            raise InspectorError(
+                f"{target.host} wird gerade passiv mitgehört. Zuerst «Mithören stoppen» im Reiter Telegramme, "
+                "dann fragt der Inspector selbst ab.", 409)
     try:
-        with POOL.session(target, user, target.wait_ms, fresh=fresh) as handle:
+        with TRAFFIC.source(user), POOL.session(target, user, target.wait_ms, fresh=fresh) as handle:
             yield _SharedClient(handle)
     except ConnectionUnavailable as error:
+        TRAFFIC.add({"source": user, "connection": target.label, "transport": target.transport, "status": "error",
+                     "detail": str(error)[:300], "host": target.host, "port": target.port})
         raise InspectorError(str(error), 503)
+
+
+def sniffer_start(payload: dict[str, Any]) -> dict[str, Any]:
+    """Passives Mithören am RS-485-Bus starten. Der Inspector sendet dabei nichts."""
+    from sniffer import SNIFFER
+    if list_ports is None:
+        raise InspectorError("Für das Mithören fehlt pyserial. Bitte das aktuelle Setup installieren.", 503)
+    connection = payload.get("connection", payload)
+    target = _serial_target(connection, 1000, 0)
+    timeout_ms = _int(payload.get("response_timeout_ms", 1000), "Antwort-Timeout", 50, 10000)
+    POOL.close_target(target.host, "rtu_serial")  # eigene Verbindung auf dem Port freigeben
+    try:
+        status = SNIFFER.start(target.host, target.baudrate, target.data_format, timeout_ms / 1000)
+    except RuntimeError as error:
+        raise InspectorError(str(error), 409)
+    return {"ok": True, **status}
+
+
+def sniffer_stop() -> dict[str, Any]:
+    from sniffer import SNIFFER
+    return {"ok": True, **SNIFFER.stop()}
+
+
+def sniffer_status() -> dict[str, Any]:
+    from sniffer import SNIFFER
+    return {"ok": True, **SNIFFER.status()}
 
 
 def connection_status() -> dict[str, Any]:
