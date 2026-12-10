@@ -110,6 +110,8 @@ Der Reiter **Telegramme** (Schritt 08) zeigt jede Modbus-Anfrage des Inspectors 
 - Aufzeichnung pausieren und leeren; Ringpuffer der letzten 5000 Telegramme nur im Arbeitsspeicher, nichts wird auf die Festplatte geschrieben
 - Export der gefilterten Zeilen als **CSV** (Excel) und als **PCAPNG für Wireshark**: Modbus/TCP wird sofort dekodiert; RTU-Frames sind als Modbus/TCP eingebettet, Original-Bytes und CRC-Ergebnis stehen im Paketkommentar. Die Adresse des eigenen PCs ist durch eine Dokumentationsadresse ersetzt.
 
+**Exporte sind nicht anonymisiert.** CSV enthält Verbindungsnamen und rohe Telegramme. PCAPNG kann die tatsächliche Ziel-IP und den Zielport enthalten. Beide Formate enthalten Zeitstempel und Telegrammdaten. Vor externer Weitergabe prüfen; für Demos nur Testdaten verwenden.
+
 **RS-485 passiv mithören:** Mit einem USB-RS485-Adapter, der parallel an A, B und GND eines bestehenden Busses hängt, zeichnet der Inspector den Verkehr eines anderen Masters auf (KNX-Gateway, SPS, Wechselrichter, Wallbox). Der Adapter wird nur gelesen und sendet nie; RTS/DTR werden nicht geschaltet. Frames werden über Funktionscode und CRC getrennt, weil USB-Adapter die 3,5-Zeichen-Pause verwischen. Anfragen und Antworten werden einander zugeordnet; fehlende Antworten, Exceptions, Frames mit falscher CRC und Störbytes werden markiert. Die Statistik zeigt pro Unit-ID die Antwortquote sowie die Buslast. Während des Mithörens sind eigene Abfragen auf diesem COM-Port gesperrt.
 
 ## Geplante nächste Ausbaustufen
@@ -336,6 +338,10 @@ Der Reiter **Telegramme** (Schritt 08) zeigt jede Modbus-Anfrage des Inspectors 
 Dieses Projekt steht unter GPL-3.0 (siehe `LICENSE`). Es nutzt unter anderem
 [Flask](https://github.com/pallets/flask), [pymodbus](https://github.com/pymodbus-dev/pymodbus),
 [pyserial](https://github.com/pyserial/pyserial) und [psutil](https://github.com/giampaolo/psutil).
+
+## Änderungen in 0.7.1
+
+- Die Exportbuttons im Reiter **Telegramme** und das README weisen darauf hin, dass CSV- und PCAPNG-Exporte nicht anonymisiert sind. Die Exportformate bleiben unverändert.
 
 ## Änderungen in 0.7.0
 

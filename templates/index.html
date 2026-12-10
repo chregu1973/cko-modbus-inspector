@@ -402,8 +402,9 @@
       <section class="tab-page" id="tab-traffic">
         <div class="page-heading">
           <div><span class="eyebrow">DIAGNOSE <em class="new-badge">NEU</em></span><h2>Telegramme &amp; Bus-Mithören</h2><p>Jede Anfrage und Antwort mit Rohbytes, Antwortzeit und Klartext – vom Inspector selbst oder passiv am RS-485-Bus mitgehört.</p></div>
-          <div class="button-row"><button id="trafficCsvBtn" class="secondary" type="button" title="Gefilterte Telegramme als CSV für Excel">CSV exportieren</button><button id="trafficPcapBtn" class="secondary" type="button" title="Gefilterte Telegramme als PCAPNG – öffnet direkt in Wireshark mit Modbus-Dekodierung">Für Wireshark (PCAPNG)</button></div>
+          <div class="button-row"><button id="trafficCsvBtn" class="secondary" type="button" aria-describedby="trafficExportWarning" title="Gefilterte Telegramme als CSV für Excel">CSV exportieren</button><button id="trafficPcapBtn" class="secondary" type="button" aria-describedby="trafficExportWarning" title="Gefilterte Telegramme als PCAPNG – öffnet direkt in Wireshark mit Modbus-Dekodierung">Für Wireshark (PCAPNG)</button></div>
         </div>
+        <div id="trafficExportWarning" class="alert warning"><strong>Exporte sind nicht anonymisiert.</strong> CSV kann Verbindungsnamen, PCAPNG interne Ziel-IP-Adressen enthalten. Beide Formate enthalten Zeitstempel und Telegrammdaten. Vor externer Weitergabe prüfen; für Demos nur Testdaten verwenden.</div>
         <article class="card glass">
           <div class="monitor-toolbar">
             <div><strong id="trafficState">Aufzeichnung läuft</strong><span id="trafficInfo">Noch keine Telegramme. Eine Abfrage im Decoder, Live-Monitor oder Register-Finder starten – oder unten mithören.</span></div>
