@@ -48,7 +48,7 @@ from profile_store import ProfileStore
 from traffic import TRAFFIC, export_csv, export_pcapng, filter_records
 
 
-APP_VERSION = "0.7.0"
+APP_VERSION = "0.7.1"
 DEFAULT_PORT = 48722
 # Mitgelieferte Geräteeinträge; im Windows-Setup liegen sie neben dem Programmcode
 BUNDLED_CATALOG_DIR = Path(__file__).resolve().parent / "device-catalog-entries"
